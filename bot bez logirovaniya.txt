@@ -1,0 +1,49 @@
+import json
+import re
+from telethon import TelegramClient, events
+from googletrans import Translator
+
+# Загружаем конфиг
+with open('config.json', 'r') as f:
+    cfg = json.load(f)
+
+client = TelegramClient('bot_session', cfg['api_id'], cfg['api_hash']).start(bot_token=cfg['bot_token'])
+translator = Translator()
+
+# Шаблон сигнала
+pattern = r'\d+ MIN (BUY|SELL)'
+
+@client.on(events.NewMessage(chats=cfg['source_channel']))
+async def handler(event):
+    if event.photo and event.message.text:
+        caption = event.message.text
+        if re.match(pattern, caption):
+            # Перевод (с await!)
+            arabic_result = await translator.translate(caption, dest='ar')
+            spanish_result = await translator.translate(caption, dest='es')
+
+            arabic_caption = arabic_result.text
+            spanish_caption = spanish_result.text
+
+            # Пересылка
+            await client.send_file(cfg['target_channels']['arabic'], event.photo, caption=arabic_caption)
+            await client.send_file(cfg['target_channels']['spanish'], event.photo, caption=spanish_caption)
+            await client.send_file(cfg['target_channels']['test'], event.photo, caption=caption)
+
+            print(f"✅ Переслан сигнал: {caption}")
+
+print("Бот запущен и слушает канал.")
+client.run_until_disconnected()
+
+
+{
+  "api_id": "27719839",
+  "api_hash": "d0cbf0467c9aa1dd9317a2160b4991c1",
+  "bot_token": "8381167286:AAEB33HqO7wNOzbh8BaHObe-d9OxF6tJzhQ",
+  "source_channel": "@ishod_test_channel",
+  "target_channels": {
+    "arabic": -1002790028574,
+    "spanish": -1002858965844,
+    "test": -1003066065302
+  }
+}

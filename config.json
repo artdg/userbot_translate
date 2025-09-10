@@ -1,0 +1,11 @@
+{
+  "api_id": "27719839",
+  "api_hash": "d0cbf0467c9aa1dd9317a2160b4991c1",
+  "bot_token": "8381167286:AAEB33HqO7wNOzbh8BaHObe-d9OxF6tJzhQ",
+  "source_channel": "@ishod_test_channel",
+  "targets": [
+    { "channel": -1002790028574, "lang": "ar" },
+    { "channel": -1002858965844, "lang": "es" },
+    { "channel": -1003066065302, "lang": "orig" }
+  ]
+}
